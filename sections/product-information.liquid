@@ -2,7 +2,7 @@
   <!-- FT-ANSWER-STUB: visible answer block -->
   <div class="kasparro-answer-stub" style="margin: 40px auto; padding: 24px 28px; background: #f8fafc; border-left: 4px solid #2E75B6; border-radius: 4px; max-width: 800px;">
     <h2 style="font-size: 1.3em; margin: 0 0 12px 0; color: #1e3a8a;">{{ product.metafields.kasparro.answer_question | default: 'About This Product' }}</h2>
-    <p style="margin: 0; line-height: 1.6; color: #1f2937;">{{ product.metafields.kasparro.answer_text | metafield_text }}</p>
+    <p style="margin: 0; line-height: 1.6; color: #1f2937;">{{ product.metafields.kasparro.answer_text }}</p>
   </div>
   <!-- FT-ANSWER-STUB: structured data -->
   <script type="application/ld+json">
@@ -12,7 +12,7 @@
     "name": {{ product.metafields.kasparro.answer_question | default: 'About This Product' | json }},
     "acceptedAnswer": {
       "@type": "Answer",
-      "text": {{ product.metafields.kasparro.answer_text | metafield_text | strip_html | json }}
+      "text": {{ product.metafields.kasparro.answer_text | json }}
     }
   }
   </script>
@@ -563,4 +563,4 @@
   ],
   "presets": []
 }
-{% endschema %}
+{% endschema %} 
