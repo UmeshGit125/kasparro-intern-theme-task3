@@ -1,0 +1,22 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+
+*.swp
+
+# Shopify CLI
+.shopify/
+
+# Environment files (NEVER commit these)
+.env
+.env.local
+*.env
+
+# Theme access tokens (NEVER commit these)
+*token*
+*password*
+shopify_password.txt
