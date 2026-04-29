@@ -1,8 +1,82 @@
 
 
 <script type="application/ld+json">
-  {{ closest.product | structured_data }}
-</script>
+  {
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": {{ product.title | json }},
+    "url": {{ request.origin | append: product.url | json }},
+    "image": [
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 1920 | prepend: "https:" | json }}
+      {%- endif -%}
+    ],
+    "description": {{ product.description | default: product.title | strip_html | truncate: 5000 | json }},
+    {%- if product.selected_or_first_available_variant.sku != blank -%}
+      "sku": {{ product.selected_or_first_available_variant.sku | json }},
+    {%- endif -%}
+    "brand": {
+      "@type": "Brand",
+      "name": {{ product.vendor | json }}
+    },
+    {%- assign has_any_property = false -%}
+    {%- if product.metafields.kasparro.ingredients != blank -%}{%- assign has_any_property = true -%}{%- endif -%}
+    {%- if product.metafields.kasparro.material != blank -%}{%- assign has_any_property = true -%}{%- endif -%}
+    {%- if product.metafields.kasparro.care_instructions != blank -%}{%- assign has_any_property = true -%}{%- endif -%}
+    {%- if product.metafields.kasparro.country_of_origin != blank -%}{%- assign has_any_property = true -%}{%- endif -%}
+    {%- if has_any_property -%}
+      "additionalProperty": [
+        {%- assign needs_comma = false -%}
+        {%- if product.metafields.kasparro.ingredients != blank -%}
+          {
+            "@type": "PropertyValue",
+            "name": "Ingredients",
+            "value": {{ product.metafields.kasparro.ingredients.value | join: ", " | json }}
+          }
+          {%- assign needs_comma = true -%}
+        {%- endif -%}
+        {%- if product.metafields.kasparro.material != blank -%}
+          {%- if needs_comma -%},{%- endif -%}
+          {
+            "@type": "PropertyValue",
+            "name": "Material",
+            "value": {{ product.metafields.kasparro.material | json }}
+          }
+          {%- assign needs_comma = true -%}
+        {%- endif -%}
+        {%- if product.metafields.kasparro.care_instructions != blank -%}
+          {%- if needs_comma -%},{%- endif -%}
+          {
+            "@type": "PropertyValue",
+            "name": "Care Instructions",
+            "value": {{ product.metafields.kasparro.care_instructions | json }}
+          }
+          {%- assign needs_comma = true -%}
+        {%- endif -%}
+        {%- if product.metafields.kasparro.country_of_origin != blank -%}
+          {%- if needs_comma -%},{%- endif -%}
+          {
+            "@type": "PropertyValue",
+            "name": "Country of Origin",
+            "value": {{ product.metafields.kasparro.country_of_origin | json }}
+          }
+        {%- endif -%}
+      ],
+    {%- endif -%}
+    "offers": [
+      {%- for variant in product.variants -%}
+        {
+          "@type": "Offer",
+          "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+          "price": "{{ variant.price | divided_by: 100.00 }}",
+          "priceCurrency": {{ cart.currency.iso_code | json }},
+          "priceValidUntil": "{{ 'now' | date: '%s' | plus: 31536000 | date: '%Y-%m-%d' }}",
+          "url": {{ request.origin | append: variant.url | json }}
+        }{%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    ]
+  }
+</script> 
 
 {% capture media_gallery %}
   {%- content_for 'block',
